@@ -4,6 +4,7 @@ export interface PokemonListItem {
   id: number
   name: string
   image: string
+  types: string[]
 }
 
 const API_URL = 'https://stoplight.io/mocks/appwise-be/pokemon/57519009/pokemon'
@@ -21,6 +22,7 @@ export function usePokemonList() {
       pokemonList.value = data.map((pokemon: any) => ({
         ...pokemon, //this copies all properties from the original object
         image: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${pokemon.id}.png`,
+        types: pokemon.types ? pokemon.types.map((t: any) => t.type.name) : [],
       }))
       console.log(pokemonList.value)
     } catch (err) {
