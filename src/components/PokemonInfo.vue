@@ -1,7 +1,7 @@
 <template>
-    <span class="font-semibold text-white">INFO</span>
-    <div class="bg-white rounded-lg shadow-xl p-6 max-w-md mx-auto">
-        <p class=" mb-4 text-gray-700">{{ description }}</p>
+    <span class="font-semibold text-white text-sm">INFO</span>
+    <div class="bg-white rounded-lg shadow-xl p-6 mt-3">
+        <p class=" mb-4 text-gray-900 font-semibold">{{ description }}</p>
         <div class="grid gap-2">
             <div class="flex items-center">
                 <span class="text-gray-400 w-28">Type</span>
@@ -12,27 +12,27 @@
             </div>
             <div class="flex items-center">
                 <span class="text-gray-400 w-28">Nummer</span>
-                <span class="font-bold">{{ nummer }}</span>
+                <span class="font-semibold">{{ number }}</span>
             </div>
             <div class="flex items-center">
                 <span class="text-gray-400 w-28">Gewicht</span>
-                <span class="font-bold">{{ gewicht }} kg</span>
+                <span class="font-semibold">{{ weight }} kg</span>
             </div>
             <div class="flex items-center">
                 <span class="text-gray-400 w-28">Hoogte</span>
-                <span class="font-bold">{{ hoogte }}m</span>
+                <span class="font-semibold">{{ height }}m</span>
             </div>
             <div class="flex items-center">
                 <span class="text-gray-400 w-28">Categorie</span>
-                <span class="font-bold">{{ categorie }}</span>
+                <span class="font-semibold">{{ category }}</span>
             </div>
             <div class="flex items-center">
                 <span class="text-gray-400 w-28">Geslacht</span>
-                <span class="font-bold">♂ ♀</span>
+                <span class="font-semibold">♂ ♀</span>
             </div>
             <div class="flex items-center">
                 <span class="text-gray-400 w-28">Vaardigheden</span>
-                <span class="font-bold">{{ vaardigheid }}</span>
+                <span class="font-semibold">{{ ability }}</span>
             </div>
         </div>
     </div>
@@ -49,11 +49,11 @@ const description = computed(() => {
 });
 
 const types = computed(() => props.pokemon?.types?.map((t: any) => t.type.name) || []);
-const nummer = computed(() => props.pokemon?.id?.toString().padStart(3, '0') || '');
-const gewicht = computed(() => props.pokemon ? (props.pokemon.weight / 10) : '');
-const hoogte = computed(() => props.pokemon ? (props.pokemon.height / 10) : '');
-const categorie = computed(() => props.pokemon?.species?.name || '');
-const vaardigheid = computed(() => props.pokemon?.abilities?.[0]?.ability?.name || '');
+const number = computed(() => props.pokemon?.id?.toString().padStart(3, '0') || '');
+const weight = computed(() => props.pokemon ? (props.pokemon.weight / 10) : '');
+const height = computed(() => props.pokemon ? (props.pokemon.height / 10) : '');
+const category = computed(() => props.pokemon?.species?.name || '');
+const ability = computed(() => props.pokemon?.abilities?.[0]?.ability?.name || '');
 
 </script>
 

@@ -43,8 +43,7 @@
         </aside>
 
         <!-- Pokémon Details -->
-        <main
-            :class="['w-2/3 h-full flex flex-col items-center justify-center p-6', `type-${selectedPokemon?.types[0].type.name}`]">
+        <main :class="['w-2/3 h-full flex flex-col p-6', `type-${selectedPokemon?.types[0].type.name}`]">
             <!-- Loading icon -->
             <div v-if="detailsLoading" class="flex items-center justify-center h-full">
                 <svg class="animate-spin h-8 w-8 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none"
@@ -53,8 +52,19 @@
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
                 </svg>
             </div>
-            <div v-else-if="selectedPokemon">
-                <PokemonInfo :pokemon="selectedPokemon" />
+            <div v-else-if="selectedPokemon" class="relative m-8">
+                <!-- Info left-->
+                <div class="float-left w-100 mt-10">
+                    <h1 class="mb-8 text-left text-4xl text-white font-semibold">{{
+                        selectedPokemon.name.charAt(0).toUpperCase() +
+                        selectedPokemon.name.slice(1) }}</h1>
+                    <PokemonImages class="mb-5" :pokemon="selectedPokemon" />
+                    <PokemonInfo class="mt-10" :pokemon="selectedPokemon" />
+                </div>
+                <!-- Info right-->
+                <div class="float-right w-1/2">
+
+                </div>
             </div>
             <div v-else class="text-gray-400 text-xl">Selecteer een Pokémon uit de lijst</div>
         </main>
@@ -64,6 +74,7 @@
 <script setup lang="ts">
 import PokemonList from './PokemonList.vue';
 import PokemonInfo from './PokemonInfo.vue';
+import PokemonImages from './PokemonImages.vue';
 import { ref, computed, onMounted } from 'vue';
 import { usePokemonList } from '../composables/usePokemonList';
 import { usePokemonDetails } from '../composables/usePokemonDetails';
@@ -105,6 +116,4 @@ onMounted(() => {
     background: #e2e2e2;
     border-radius: 4px;
 }
-
-main {}
 </style>
