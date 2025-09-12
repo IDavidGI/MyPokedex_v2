@@ -1,19 +1,30 @@
 <template>
     <Carousel v-bind="carouselConfig">
-        <Slide v-for="(img) in images">
-            <img class="carousel__item h-70 w-70" :src="img" alt="Pokemon Image" />
+        <Slide v-for="(img, idx) in images" :key="idx">
+            <img class="carousel__item h-70 w-70 cursor-pointer" :src="img" alt="Pokemon Image"
+                @click="showLightbox(idx)" />
         </Slide>
 
         <template #addons>
             <Navigation />
         </template>
     </Carousel>
+    <VueEasyLightbox :visible="visible" :imgs="images" :index="lightboxIndex" @hide="visible = false" />
 </template>
 
 <script setup lang="ts">
-import { defineProps, computed } from 'vue';
+import { defineProps, computed, ref } from 'vue';
 import 'vue3-carousel/carousel.css'
+import VueEasyLightbox from 'vue-easy-lightbox';
 import { Carousel, Slide, Navigation } from 'vue3-carousel'
+
+const visible = ref(false);
+const lightboxIndex = ref(0);
+
+function showLightbox(idx: number) {
+    lightboxIndex.value = idx;
+    visible.value = true;
+}
 
 const carouselConfig = {
     itemsToShow: 1,

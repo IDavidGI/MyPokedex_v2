@@ -1,5 +1,5 @@
 <template>
-    <div class="flex h-screen bg-gray-50 font-sans">
+    <div class="flex h-screen bg-gray-50 font-sans mx-auto">
         <!-- Pokedex menu -->
         <aside class="w-1/3 h-full bg-gradient-to-b from-white to-gray-100 pr-6 pl-6 pt-6 shadow-lg flex flex-col">
             <div id="filter-buttons" class="flex justify-end mb-4 space-x-2 items-center w-1/5 ml-auto">
