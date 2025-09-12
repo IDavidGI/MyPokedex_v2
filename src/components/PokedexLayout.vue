@@ -63,7 +63,7 @@
                 </div>
                 <!-- Info right-->
                 <div class="float-right w-1/2">
-
+                    <PokemonStats :pokemon="selectedPokemon" />
                 </div>
             </div>
             <div v-else class="text-gray-400 text-xl">Selecteer een Pokémon uit de lijst</div>
@@ -75,6 +75,8 @@
 import PokemonList from './PokemonList.vue';
 import PokemonInfo from './PokemonInfo.vue';
 import PokemonImages from './PokemonImages.vue';
+import PokemonStats from './PokemonStats.vue';
+
 import { ref, computed, onMounted } from 'vue';
 import { usePokemonList } from '../composables/usePokemonList';
 import { usePokemonDetails } from '../composables/usePokemonDetails';
@@ -86,9 +88,12 @@ const search = ref('');
 
 const filteredPokemonList = computed(() => {
     if (!search.value) return pokemonList.value;
-    return pokemonList.value.filter(pokemon =>
-        pokemon.name.toLowerCase().includes(search.value.toLowerCase())
-    );
+    const term = search.value.toLowerCase();
+    return pokemonList.value.filter(pokemon => {
+        const nameMatch = pokemon.name.toLowerCase().includes(term);
+        const numberMatch = pokemon.id?.toString().padStart(3, '0').includes(term) || pokemon.id?.toString().includes(term);
+        return nameMatch || numberMatch;
+    });
 });
 
 async function getPokemonDetails(id: number) {
