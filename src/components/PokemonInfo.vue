@@ -24,15 +24,15 @@
             </div>
             <div class="flex items-center">
                 <span class="text-gray-400 w-28">Categorie</span>
-                <span class="font-semibold">{{ category }}</span>
+                <span class="font-semibold">{{ category.charAt(0).toUpperCase() + category.slice(1) }}</span>
             </div>
             <div class="flex items-center">
                 <span class="text-gray-400 w-28">Geslacht</span>
-                <span class="font-semibold">♂ ♀</span>
+                <span class="font-semibold">{{ gender }}</span>
             </div>
             <div class="flex items-center">
                 <span class="text-gray-400 w-28">Vaardigheden</span>
-                <span class="font-semibold">{{ ability }}</span>
+                <span class="font-semibold">{{ ability.charAt(0).toUpperCase() + ability.slice(1) }}</span>
             </div>
         </div>
     </div>
@@ -43,18 +43,16 @@ import { computed, defineProps } from 'vue';
 
 const props = defineProps<{ pokemon: any }>();
 
-const description = computed(() => {
-    // Placeholder: Replace with actual flavor text from API if available
-    return 'Vanaf de dag dat deze Pokémon wordt geboren, zit er een plantenzaadje op zijn rug. Het zaad wordt langzaam groter.';
-});
+const description = computed(() => props.pokemon?.description);
+
 
 const types = computed(() => props.pokemon?.types?.map((t: any) => t.type.name) || []);
 const number = computed(() => props.pokemon?.id?.toString().padStart(3, '0') || '');
 const weight = computed(() => props.pokemon ? (props.pokemon.weight / 10) : '');
 const height = computed(() => props.pokemon ? (props.pokemon.height / 10) : '');
-const category = computed(() => props.pokemon?.species?.name || '');
+const category = computed(() => props.pokemon?.category || '');
 const ability = computed(() => props.pokemon?.abilities?.[0]?.ability?.name || '');
-
+const gender = computed(() => props.pokemon?.gender || '');
 </script>
 
 <style scoped>

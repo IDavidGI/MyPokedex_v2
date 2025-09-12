@@ -54,12 +54,12 @@
             </div>
             <div v-else-if="selectedPokemon" class="relative m-8">
                 <!-- Info left-->
-                <div class="float-left w-100 mt-10">
+                <div class="float-left w-100 mt-5">
                     <h1 class="mb-8 text-left text-4xl text-white font-semibold">{{
                         selectedPokemon.name.charAt(0).toUpperCase() +
                         selectedPokemon.name.slice(1) }}</h1>
-                    <PokemonImages class="mb-5" :pokemon="selectedPokemon" />
-                    <PokemonInfo class="mt-10" :pokemon="selectedPokemon" />
+                    <PokemonImages class="mb-3" :pokemon="selectedPokemon" />
+                    <PokemonInfo :pokemon="selectedPokemon" />
                 </div>
                 <!-- Info right-->
                 <div class="float-right w-1/2">

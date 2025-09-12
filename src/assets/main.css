@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 .type-water {
-  background-color: #3b82f6 !important;
+  background-color: #5896f8 !important;
 }
 .type-ghost {
   background-color: #8b5cf6 !important;
@@ -16,10 +16,10 @@
   background-color: #b9c1d0 !important;
 }
 .type-fire {
-  background-color: #f97316 !important;
+  background-color: #f79047 !important;
 }
 .type-electric {
-  background-color: #fde047 !important;
+  background-color: #f7df69 !important;
 }
 .type-psychic {
   background-color: #f472b6 !important;
@@ -37,7 +37,7 @@
   background-color: #60a5fa !important;
 }
 .type-bug {
-  background-color: #84cc16 !important;
+  background-color: #97ca4a !important;
 }
 .type-rock {
   background-color: #a3a3a3 !important;
