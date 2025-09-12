@@ -12,6 +12,16 @@ export function usePokemonDetails() {
       if (!response.ok) throw new Error('Failed to fetch Pokémon details')
       const data = await response.json()
 
+      //Get first 4 moves for the Pokémon
+      const movesArr = data.moves || []
+      data.moves = movesArr.slice(0, 4).map((m: any) => {
+        const level = m.version_group_details?.[0]?.level_learned_at ?? 1
+        return {
+          name: m.move.name.replace(/-/g, ' '),
+          level,
+        }
+      })
+
       //Get species name for gender lookup and category
       const speciesName = data.species?.name
       if (speciesName) {

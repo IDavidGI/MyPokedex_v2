@@ -1,6 +1,6 @@
 <template>
-    <span class="font-semibold text-white text-sm">STATISTIEKEN</span>
-    <div class="bg-white rounded-lg shadow-xl p-6 mt-3">
+    <span class="text-sm font-bold text-white mb-2">STATISTIEKEN</span>
+    <div class="bg-white rounded-lg shadow-xl p-6 mt-3 mb-7">
         <div class="grid gap-3">
             <div v-for="stat in stats" :key="stat.label" class="flex items-center">
                 <span class="text-gray-400 w-24">{{ stat.label }}</span>

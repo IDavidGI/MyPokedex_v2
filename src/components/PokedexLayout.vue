@@ -58,12 +58,13 @@
                     <h1 class="mb-8 text-left text-4xl text-white font-semibold">{{
                         selectedPokemon.name.charAt(0).toUpperCase() +
                         selectedPokemon.name.slice(1) }}</h1>
-                    <PokemonImages class="mb-3" :pokemon="selectedPokemon" />
+                    <PokemonImages :pokemon="selectedPokemon" />
                     <PokemonInfo :pokemon="selectedPokemon" />
                 </div>
                 <!-- Info right-->
                 <div class="float-right w-1/2">
                     <PokemonStats :pokemon="selectedPokemon" />
+                    <PokemonMoveset :moves="selectedPokemon.moves" />
                 </div>
             </div>
             <div v-else class="text-gray-400 text-xl">Selecteer een Pokémon uit de lijst</div>
@@ -76,6 +77,7 @@ import PokemonList from './PokemonList.vue';
 import PokemonInfo from './PokemonInfo.vue';
 import PokemonImages from './PokemonImages.vue';
 import PokemonStats from './PokemonStats.vue';
+import PokemonMoveset from './PokemonMoveset.vue';
 
 import { ref, computed, onMounted } from 'vue';
 import { usePokemonList } from '../composables/usePokemonList';

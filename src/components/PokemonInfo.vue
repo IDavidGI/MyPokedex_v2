@@ -1,5 +1,5 @@
 <template>
-    <span class="font-semibold text-white text-sm">INFO</span>
+    <span class="text-sm font-bold text-white mb-2">INFO</span>
     <div class="bg-white rounded-lg shadow-xl p-6 mt-3">
         <p class=" mb-4 text-gray-900 font-semibold">{{ description }}</p>
         <div class="grid gap-2">
