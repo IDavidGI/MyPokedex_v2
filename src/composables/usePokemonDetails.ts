@@ -55,6 +55,52 @@ async function fetchSpeciesDetails(speciesName: string, data: any) {
     data.category = genusObj ? genusObj.genus : ''
     const flavorObj = speciesData.flavor_text_entries.find((f: any) => f.language.name == 'en')
     data.description = flavorObj ? flavorObj.flavor_text.replace(/\f|\n/g, ' ') : ''
+
+    // Fetch evolution chain
+    if (speciesData.evolution_chain?.url) {
+      const evoRes = await fetch(speciesData.evolution_chain.url)
+      if (evoRes.ok) {
+        const evoData = await evoRes.json()
+        data.evolution = await parseEvolutionChain(evoData.chain)
+        console.log('Evolution chain:', data.evolution)
+      }
+    }
+  }
+
+  // Helper to parse evolution chain recursively
+  // Fetch id and types for each stage
+  async function parseEvolutionChain(chain: any) {
+    const evoArr = []
+    let current = chain
+    while (current) {
+      // Get id from species url
+      const idMatch = current.species.url.match(/\/pokemon-species\/(\d+)\//)
+      const id = idMatch ? Number(idMatch[1]) : null
+      // Fetch types from pokemon endpoint
+      let types: string[] = []
+      if (id) {
+        try {
+          const pokeRes = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`)
+          if (pokeRes.ok) {
+            const pokeData = await pokeRes.json()
+            types = pokeData.types.map((t: any) => t.type.name)
+          }
+        } catch {}
+      }
+      evoArr.push({
+        name: current.species.name,
+        url: current.species.url,
+        id,
+        types,
+        evolves_to: current.evolves_to,
+      })
+      if (current.evolves_to && current.evolves_to.length > 0) {
+        current = current.evolves_to[0]
+      } else {
+        current = null
+      }
+    }
+    return evoArr
   }
 }
 

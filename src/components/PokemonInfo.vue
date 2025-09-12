@@ -1,6 +1,6 @@
 <template>
-    <span class="text-sm font-bold text-white mb-2">INFO</span>
-    <div class="bg-white rounded-lg shadow-xl p-6 mt-3">
+    <span class="text-sm font-bold text-white">INFO</span>
+    <div class="bg-white rounded-lg shadow-xl p-6 mt-2">
         <p class=" mb-4 text-gray-900 font-semibold">{{ description }}</p>
         <div class="grid gap-2">
             <div class="flex items-center">

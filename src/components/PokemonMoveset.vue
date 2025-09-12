@@ -1,6 +1,6 @@
 <template>
     <span class="text-sm font-bold text-white mb-2">MOVESET</span>
-    <div class="bg-white rounded-lg shadow-xl p-6 mt-3">
+    <div class="bg-white rounded-xl shadow-xl p-6 mt-2 mb-2">
         <div class="grid grid-cols-2 gap-x-8 gap-y-3">
             <template v-for="row in [0, 1]">
                 <div v-for="col in [0, 1]" :key="moves[row * 2 + col]?.name"

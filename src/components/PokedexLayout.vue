@@ -16,13 +16,13 @@
             <div>
                 <div class="flex space-x-2 mb-4">
                     <button id="my-team"
-                        class="relative border bg-gradient-to-l from-purple-600 to-purple-800 text-white p-3 rounded-xl flex-1 text-center h-30 transition-transform duration-150 hover:scale-101 text-xl font-semibold overflow-hidden flex flex-row items-center justify-start">
+                        class="relative border bg-gradient-to-l from-purple-300 to-purple-500 text-white p-3 rounded-xl flex-1 text-center h-30 transition-transform duration-150 hover:scale-101 text-xl font-semibold overflow-hidden flex flex-row items-center justify-start">
                         Mijn team
                         <img src="/pokeball-silhouette.png" alt="Pokemon Silhouette"
                             class="absolute left-7/12 top-0/2 w-30 h-30 object-contain opacity-20 pointer-events-none ml-2" />
                     </button>
                     <button id="favorites"
-                        class="relative border bg-gradient-to-l from-cyan-600 to-cyan-400 text-white p-3 rounded-xl flex-1 text-center h-30 transition-transform duration-150 hover:scale-101 text-xl font-semibold overflow-hidden flex flex-row items-center justify-start">
+                        class="relative border bg-gradient-to-l from-teal-200 to-teal-400 text-white p-3 rounded-xl flex-1 text-center h-30 transition-transform duration-150 hover:scale-101 text-xl font-semibold overflow-hidden flex flex-row items-center justify-start">
                         Favorieten
                         <img src="/pokeball-silhouette.png" alt="Pokemon Silhouette"
                             class="absolute left-7/12 top-0/2 w-30 h-30 object-contain opacity-20 pointer-events-none ml-2" />
@@ -65,6 +65,7 @@
                 <div class="float-right w-1/2">
                     <PokemonStats :pokemon="selectedPokemon" />
                     <PokemonMoveset :moves="selectedPokemon.moves" />
+                    <PokemonEvolution :evolution="selectedPokemon.evolution" :pokemon="selectedPokemon" />
                 </div>
             </div>
             <div v-else class="text-gray-400 text-xl">Selecteer een Pokémon uit de lijst</div>
@@ -78,6 +79,7 @@ import PokemonInfo from './PokemonInfo.vue';
 import PokemonImages from './PokemonImages.vue';
 import PokemonStats from './PokemonStats.vue';
 import PokemonMoveset from './PokemonMoveset.vue';
+import PokemonEvolution from './PokemonEvolution.vue';
 
 import { ref, computed, onMounted } from 'vue';
 import { usePokemonList } from '../composables/usePokemonList';
