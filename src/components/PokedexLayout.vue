@@ -43,7 +43,7 @@
         </aside>
 
         <!-- Pokémon Details -->
-        <main :class="['w-2/3 h-full flex flex-col p-6', `type-${selectedPokemon?.types[0].type.name}`]">
+        <main :class="['w-2/3 h-full p-6', `type-${selectedPokemon?.types[0].type.name}`]">
             <!-- Loading icon -->
             <div v-if="detailsLoading" class="flex items-center justify-center h-full">
                 <svg class="animate-spin h-8 w-8 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none"
@@ -52,9 +52,9 @@
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
                 </svg>
             </div>
-            <div v-else-if="selectedPokemon" class="relative m-8">
+            <div v-else-if="selectedPokemon" class="w-full h-full relative">
                 <!-- Info left-->
-                <div class="float-left w-100 mt-5">
+                <div class="absolute bottom-0 w-1/2 p-5">
                     <h1 class="mb-8 text-left text-4xl text-white font-semibold">{{
                         selectedPokemon.name.charAt(0).toUpperCase() +
                         selectedPokemon.name.slice(1) }}</h1>
@@ -62,7 +62,7 @@
                     <PokemonInfo :pokemon="selectedPokemon" />
                 </div>
                 <!-- Info right-->
-                <div class="float-right w-1/2">
+                <div class="absolute right-0 w-1/2 bottom-0 p-5">
                     <PokemonStats :pokemon="selectedPokemon" />
                     <PokemonMoveset :moves="selectedPokemon.moves" />
                     <PokemonEvolution :evolution="selectedPokemon.evolution" :pokemon="selectedPokemon" />
