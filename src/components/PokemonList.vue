@@ -1,12 +1,13 @@
 <template>
     <div class="p-1">
         <ul class="space-y-4">
-            <li v-for="pokemon in pokemonList" :key="pokemon.id"
-                class="bg-white rounded-xl shadow-lg shadow-gray-100 flex items-center px-4 py-3 transition-transform duration-150 hover:scale-101">
+            <li v-for="pokemon in props.pokemonList" :key="pokemon.id"
+                class="bg-white rounded-xl shadow-lg shadow-gray-100 flex items-center px-4 py-3 transition-transform duration-150 hover:scale-101 cursor-pointer"
+                @click="handleSelect(pokemon)">
                 <img :src="pokemon.image" :alt="pokemon.name" class="w-14 h-14 object-contain mr-4" />
                 <div class="flex-1">
-                    <div class="font-bold text-lg">{{ pokemon.name.charAt(0).toUpperCase() + pokemon.name.slice(1)
-                    }}</div>
+                    <div class="font-bold text-lg">{{ pokemon.name.charAt(0).toUpperCase() + pokemon.name.slice(1) }}
+                    </div>
                     <div class="text-s text-gray-400">Nr. {{ pokemon.id.toString().padStart(3, '0') }}</div>
                 </div>
                 <div class="flex flex-col items-end ml-auto">
@@ -25,15 +26,12 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
-import { usePokemonList } from '../composables/usePokemonList'
-const { pokemonList, fetchPokemonList } = usePokemonList()
+const props = defineProps<{ pokemonList: any[] }>();
+const emit = defineEmits<{ (e: 'select', id: number): void }>();
 
-onMounted(() => {
-    fetchPokemonList()
-})
+function handleSelect(pokemon: any) {
+    emit('select', pokemon.id);
+}
 </script>
 
-<style scoped>
-#arrow {}
-</style>
+<style scoped></style>

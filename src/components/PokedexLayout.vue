@@ -1,6 +1,6 @@
 <template>
     <div class="flex h-screen bg-gray-50 font-sans">
-        <!-- Pokemon list -->
+        <!-- Pokedex menu -->
         <aside class="w-1/3 h-full bg-gradient-to-b from-white to-gray-100 pr-6 pl-6 pt-6 shadow-lg flex flex-col">
             <div id="filter-buttons" class="flex justify-end mb-4 space-x-2 items-center w-1/5 ml-auto">
                 <button class="w-8 h-8" src="/filter.png" alt="Filter">
@@ -29,21 +29,47 @@
                     </button>
                 </div>
             </div>
-            <PokemonList class="overflow-y-scroll" />
+            <!-- Loading icon -->
+            <div v-if="loading" class="flex items-center justify-center h-full">
+                <svg class="animate-spin h-8 w-8 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none"
+                    viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                </svg>
+            </div>
+            <!-- Pokémon List -->
+            <PokemonList v-else :pokemonList="filteredPokemonList" @select="getPokemonDetails"
+                class="overflow-y-scroll" />
         </aside>
 
         <!-- Pokémon Details -->
-        <main class="w-2/3 h-full flex flex-col items-center justify-center p-6">
+        <main
+            :class="['w-2/3 h-full flex flex-col items-center justify-center p-6', `type-${selectedPokemon?.types[0].type.name}`]">
+            <!-- Loading icon -->
+            <div v-if="detailsLoading" class="flex items-center justify-center h-full">
+                <svg class="animate-spin h-8 w-8 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none"
+                    viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                </svg>
+            </div>
+            <div v-else-if="selectedPokemon">
+                <PokemonInfo :pokemon="selectedPokemon" />
+            </div>
+            <div v-else class="text-gray-400 text-xl">Selecteer een Pokémon uit de lijst</div>
         </main>
     </div>
 </template>
 
 <script setup lang="ts">
 import PokemonList from './PokemonList.vue';
+import PokemonInfo from './PokemonInfo.vue';
 import { ref, computed, onMounted } from 'vue';
 import { usePokemonList } from '../composables/usePokemonList';
+import { usePokemonDetails } from '../composables/usePokemonDetails';
 
-const { pokemonList, fetchPokemonList } = usePokemonList();
+const { pokemonList, loading, fetchPokemonList } = usePokemonList();
+const { details, fetchPokemonDetails, loading: detailsLoading } = usePokemonDetails();
 const selectedPokemon = ref<any | null>(null);
 const search = ref('');
 
@@ -54,8 +80,14 @@ const filteredPokemonList = computed(() => {
     );
 });
 
-function selectPokemon(pokemon: any) {
-    selectedPokemon.value = pokemon;
+async function getPokemonDetails(id: number) {
+    try {
+        await fetchPokemonDetails(id);
+        selectedPokemon.value = details.value;
+        console.log(details.value);
+    } catch (err) {
+        selectedPokemon.value = null;
+    }
 }
 
 onMounted(() => {
@@ -74,7 +106,5 @@ onMounted(() => {
     border-radius: 4px;
 }
 
-main {
-    background-color: #84eeab !important;
-}
+main {}
 </style>
