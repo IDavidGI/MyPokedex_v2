@@ -11,11 +11,11 @@
                     <img src="/sorting.png" alt="Sorting">
                 </button>
             </div>
-            <h1 class="text-4xl md:text-3xl font-bold mb-4">Pokedex</h1>
+            <h1 class="text-4xl md:text-3xl font-bold mb-4">Pokédex</h1>
             <input v-model="search" type="text" placeholder="&#x1F50D; Pokemon zoeken"
                 class="mb-4 p-3 rounded w-full bg-gray-100 text-base md:text-lg" />
             <div>
-                <div class="flex flex-col md:flex-row gap-2 mb-4">
+                <div class="flex flex-row gap-2 mb-4">
                     <button id="my-team"
                         class="relative border bg-gradient-to-l from-purple-300 to-purple-500 text-white p-3 rounded-xl flex-1 text-center h-30 transition-transform duration-150 hover:scale-101 text-xl font-semibold overflow-hidden flex flex-row items-center justify-start">
                         Mijn team
@@ -31,7 +31,7 @@
                 </div>
             </div>
             <!-- Loading icon -->
-            <div v-if="loading" class="flex items-center justify-center h-full">
+            <div v-if="loading" class="flex items-center justify-center mt-40 h-full">
                 <svg class="animate-spin h-8 w-8 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none"
                     viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -47,11 +47,13 @@
         <!-- Pokémon Details -->
         <main v-if="selectedPokemon && (showDetailsPage || windowWidth >= 768)"
             :class="['w-full md:w-2/3 h-auto md:min-h-screen flex flex-col justify-between p-4 md:p-6', `type-${selectedPokemon?.types[0].type.name}`]">
-            <button v-if="showDetailsPage && windowWidth < 768" @click="showDetailsPage = false"
-                class="fixed top-4 left-0 z-10 rounded-full text-white px-4 py-0">
-                <span class="font-bold text-2xl">&lt; </span>
-                <span class="font-light text-lg">Terug</span>
-            </button>
+            <div v-if="showDetailsPage && windowWidth < 768" @click="showDetailsPage = false"
+                class="fixed top-0 left-0 w-full backdrop-blur-md z-20">
+                <button class="rounded-full text-white px-4 py-2 flex items-center">
+                    <span class="font-bold text-2xl">&lt; </span>
+                    <span class="font-light text-lg ml-2">Terug</span>
+                </button>
+            </div>
             <!-- Loading icon -->
             <div v-if="detailsLoading" class="flex items-center justify-center h-full">
                 <svg class="animate-spin h-8 w-8 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none"
@@ -62,7 +64,7 @@
             </div>
             <div v-else-if="selectedPokemon" class="w-full h-full flex flex-col md:flex-row gap-4">
                 <!-- Info left-->
-                <div class="w-full md:w-1/2 p-0 md:p-5 mt-10">
+                <div class="w-full md:w-1/2 p-0 md:p-5 mt-10 flex flex-col justify-end">
                     <h1 class="mb-8 text-left text-4xl text-white font-semibold">{{
                         selectedPokemon.name.charAt(0).toUpperCase() +
                         selectedPokemon.name.slice(1) }}</h1>
@@ -70,7 +72,7 @@
                     <PokemonInfo :pokemon="selectedPokemon" />
                 </div>
                 <!-- Info right-->
-                <div class="w-full md:w-1/2 p-0 md:p-5">
+                <div class="w-full md:w-1/2 p-0 md:p-5 flex flex-col justify-end">
                     <PokemonStats :pokemon="selectedPokemon" />
                     <PokemonMoveset :moves="selectedPokemon.moves" />
                     <PokemonEvolution :evolution="selectedPokemon.evolution" :pokemon="selectedPokemon" />
@@ -89,13 +91,16 @@ import PokemonStats from './PokemonStats.vue';
 import PokemonMoveset from './PokemonMoveset.vue';
 import PokemonEvolution from './PokemonEvolution.vue';
 
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { usePokemonList } from '../composables/usePokemonList';
 import { usePokemonDetails } from '../composables/usePokemonDetails';
 
 const { pokemonList, loading, fetchPokemonList } = usePokemonList();
 const { details, fetchPokemonDetails, loading: detailsLoading } = usePokemonDetails();
 const selectedPokemon = ref<any | null>(null);
+const route = useRoute();
+const router = useRouter();
 const search = ref('');
 
 const filteredPokemonList = computed(() => {
@@ -115,6 +120,10 @@ async function getPokemonDetails(id: number) {
         if (windowWidth.value < 768) {
             showDetailsPage.value = true;
         }
+        //update the route for selected pokemon
+        if (route.params.id !== String(id)) {
+            router.push({ name: 'PokemonDetails', params: { id } });
+        }
     } catch (err) {
         selectedPokemon.value = null;
     }
@@ -129,6 +138,18 @@ function handleResize() {
 onMounted(() => {
     window.addEventListener('resize', handleResize);
     fetchPokemonList();
+    // If route has an id param, fetch that Pokémon
+    if (route.params.id) {
+        getPokemonDetails(Number(route.params.id));
+    }
+});
+// Watch for route changes to update selected Pokémon
+watch(() => route.params.id, (newId) => {
+    if (newId) {
+        getPokemonDetails(Number(newId));
+    } else {
+        selectedPokemon.value = null;
+    }
 });
 onUnmounted(() => {
     window.removeEventListener('resize', handleResize);
