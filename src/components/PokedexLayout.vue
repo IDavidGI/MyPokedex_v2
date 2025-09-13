@@ -14,22 +14,7 @@
             <h1 class="text-4xl md:text-3xl font-bold mb-4">Pokédex</h1>
             <input v-model="search" type="text" placeholder="&#x1F50D; Pokemon zoeken"
                 class="mb-4 p-3 rounded w-full bg-gray-100 text-base md:text-lg" />
-            <div>
-                <div class="flex flex-row gap-2 mb-4">
-                    <button id="my-team"
-                        class="relative border bg-gradient-to-l from-purple-300 to-purple-500 text-white p-3 rounded-xl flex-1 text-center h-30 transition-transform duration-150 hover:scale-101 text-xl font-semibold overflow-hidden flex flex-row items-center justify-start">
-                        Mijn team
-                        <img src="/pokeball-silhouette.png" alt="Pokemon Silhouette"
-                            class="absolute left-7/12 top-0/2 w-30 h-30 object-contain opacity-20 pointer-events-none ml-2" />
-                    </button>
-                    <button id="favorites"
-                        class="relative border bg-gradient-to-l from-teal-200 to-teal-400 text-white p-3 rounded-xl flex-1 text-center h-30 transition-transform duration-150 hover:scale-101 text-xl font-semibold overflow-hidden flex flex-row items-center justify-start">
-                        Favorieten
-                        <img src="/pokeball-silhouette.png" alt="Pokemon Silhouette"
-                            class="absolute left-7/12 top-0/2 w-30 h-30 object-contain opacity-20 pointer-events-none ml-2" />
-                    </button>
-                </div>
-            </div>
+            <PokedexMenuButtons />
             <!-- Loading icon -->
             <div v-if="loading" class="flex items-center justify-center mt-40 h-full">
                 <svg class="animate-spin h-8 w-8 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none"
@@ -90,28 +75,23 @@ import PokemonImages from './PokemonImages.vue';
 import PokemonStats from './PokemonStats.vue';
 import PokemonMoveset from './PokemonMoveset.vue';
 import PokemonEvolution from './PokemonEvolution.vue';
+import PokedexMenuButtons from './PokedexMenuButtons.vue';
 
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+
 import { usePokemonList } from '../composables/usePokemonList';
 import { usePokemonDetails } from '../composables/usePokemonDetails';
+import { usePokemonListFilter } from '../composables/usePokemonListFilter';
 
-const { pokemonList, loading, fetchPokemonList } = usePokemonList();
-const { details, fetchPokemonDetails, loading: detailsLoading } = usePokemonDetails();
-const selectedPokemon = ref<any | null>(null);
 const route = useRoute();
 const router = useRouter();
 const search = ref('');
 
-const filteredPokemonList = computed(() => {
-    if (!search.value) return pokemonList.value;
-    const term = search.value.toLowerCase();
-    return pokemonList.value.filter(pokemon => {
-        const nameMatch = pokemon.name.toLowerCase().includes(term);
-        const numberMatch = pokemon.id?.toString().padStart(3, '0').includes(term) || pokemon.id?.toString().includes(term);
-        return nameMatch || numberMatch;
-    });
-});
+const { pokemonList, loading, fetchPokemonList } = usePokemonList();
+const { details, fetchPokemonDetails, loading: detailsLoading } = usePokemonDetails();
+const filteredPokemonList = usePokemonListFilter(pokemonList, search);
+const selectedPokemon = ref<any | null>(null);
 
 async function getPokemonDetails(id: number) {
     try {
@@ -138,12 +118,12 @@ function handleResize() {
 onMounted(() => {
     window.addEventListener('resize', handleResize);
     fetchPokemonList();
-    // If route has an id param, fetch that Pokémon
+    //if route has an id param, fetch that Pokémon
     if (route.params.id) {
         getPokemonDetails(Number(route.params.id));
     }
 });
-// Watch for route changes to update selected Pokémon
+//watch for route changes to update selected Pokémon
 watch(() => route.params.id, (newId) => {
     if (newId) {
         getPokemonDetails(Number(newId));
