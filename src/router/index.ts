@@ -14,6 +14,12 @@ const routes = [
     component: PokedexLayout,
     props: true,
   },
+  {
+    path: '/favorites',
+    name: 'Favorites',
+    component: () => import('../components/FavoritesPage.vue'),
+    props: true,
+  },
 ]
 
 const router = createRouter({

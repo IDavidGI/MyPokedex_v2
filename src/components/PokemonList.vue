@@ -2,7 +2,7 @@
     <div class="p-1">
         <ul class="space-y-4">
             <li v-for="pokemon in props.pokemonList" :key="pokemon.id"
-                class="bg-white rounded-xl shadow-lg shadow-gray-100 flex items-center px-4 py-3 transition-transform duration-150 hover:scale-101 cursor-pointer"
+                class="bg-white rounded-xl shadow-lg flex items-center px-4 py-3 transition-transform duration-150 hover:scale-101 cursor-pointer"
                 @click="handleSelect(pokemon)">
                 <img :src="pokemon.image" :alt="pokemon.name" class="w-14 h-14 object-contain mr-4" />
                 <div class="flex-1">

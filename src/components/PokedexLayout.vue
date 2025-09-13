@@ -2,7 +2,7 @@
     <div class="flex flex-col md:flex-row min-h-screen bg-gray-50 font-sans mx-auto">
         <!-- Pokedex menu -->
         <aside v-if="!showDetailsPage || windowWidth >= 768"
-            class="w-full md:w-1/3 h-auto md:h-full bg-gradient-to-b from-white to-gray-100 px-4 md:px-6 pt-4 md:pt-6 shadow-lg flex flex-col md:overflow-y-auto md:max-h-screen">
+            class="w-full md:w-1/3 h-[100vh] md:h-full bg-gradient-to-b from-white to-gray-100 px-4 md:px-6 pt-4 md:pt-6 shadow-lg flex flex-col md:overflow-y-auto md:max-h-screen md:static md:z-auto fixed top-0 left-0 z-10">
             <div id="filter-buttons" class="flex justify-end mb-4 space-x-2 items-center w-1/5 ml-auto">
                 <button class="w-8 h-8" src="/filter.png" alt="Filter">
                     <img src="/filter.png" alt="Filter">
@@ -14,7 +14,7 @@
             <h1 class="text-4xl md:text-3xl font-bold mb-4">Pokédex</h1>
             <input v-model="search" type="text" placeholder="&#x1F50D; Pokemon zoeken"
                 class="mb-4 p-3 rounded w-full bg-gray-100 text-base md:text-lg" />
-            <PokedexMenuButtons :favorites="favorites" />
+            <PokedexMenuButtons :favorites="favorites" @open-favorites="goToFavoritesPage" />
             <!-- Loading icon -->
             <div v-if="loading" class="flex items-center justify-center mt-40 h-full">
                 <svg class="animate-spin h-8 w-8 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none"
@@ -29,68 +29,38 @@
             </div>
         </aside>
 
+        <!-- Mobile Favorites Page Overlay -->
+        <div v-if="showFavoritesPage && windowWidth < 768"
+            class="fixed inset-0 z-50 bg-gradient-to-r from-teal-400 to-cyan-400 flex flex-col">
+            <div class="fixed top-0 left-0 w-full flex flex-col items-start px-4 py-2 z-50 bg-opacity-90">
+                <button @click="goToFavoritesPage(false)" class="flex items-center">
+                    <span class="font-bold text-2xl text-white">&lt; </span>
+                    <span class="font-light text-lg ml-2 text-white">Terug</span>
+                </button>
+                <h1 class="text-3xl font-bold text-white mt-2">Favorieten</h1>
+            </div>
+            <div class="flex-1 overflow-y-auto p-3 pt-24">
+                <FavoritesPage :favorites="favorites" :pokemonList="pokemonList" />
+            </div>
+        </div>
+
         <!-- Pokémon Details -->
         <main v-if="selectedPokemon && (showDetailsPage || windowWidth >= 768)"
             :class="['w-full md:w-2/3 h-auto md:min-h-screen flex flex-col justify-between p-4 md:p-6', `type-${selectedPokemon?.types[0].type.name}`]">
-            <!-- Loading icon -->
-            <div v-if="detailsLoading" class="flex items-center justify-center h-full">
-                <svg class="animate-spin h-8 w-8 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none"
-                    viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-                </svg>
-            </div>
-            <div v-else-if="selectedPokemon" class="w-full h-full flex flex-col md:flex-row gap-4">
-                <!-- Mobile header -->
-                <div v-if="showDetailsPage && windowWidth < 768"
-                    :class="['fixed top-0 left-0 w-full flex justify-between items-center opacity-90 z-20 px-4 py-2', `type-${selectedPokemon?.types[0].type.name}`]">
-                    <button @click="showDetailsPage = false" class="rounded-full text-white flex items-center">
-                        <span class="font-bold text-2xl">&lt; </span>
-                        <span class="font-light text-lg ml-2">Terug</span>
-                    </button>
-                    <button @click="toggleFavorite" aria-label="Toggle favorite"
-                        class="w-10 h-10 flex items-center justify-center">
-                        <img v-if="!isFavorite()" src="/heart_outline.png" alt="Favorite outline" class="w-8 h-8" />
-                        <img v-else src="/heart_fill.png" alt="Favorite filled" class="w-10 h-10" />
-                    </button>
-                </div>
-                <!-- Desktop favorite button -->
-                <div v-else class="absolute top-4 right-4 p-5 z-10">
-                    <button @click="toggleFavorite" aria-label="Toggle favorite"
-                        class="w-10 h-10 flex items-center justify-center transition-transform duration-150 hover:scale-105">
-                        <img v-if="!isFavorite()" src="/heart_outline.png" alt="Favorite outline" class="w-8 h-8" />
-                        <img v-else src="/heart_fill.png" alt="Favorite filled" class="w-10 h-10" />
-                    </button>
-                </div>
-                <!-- Info left-->
-                <div class="w-full md:w-1/2 p-0 md:p-5 mt-10 flex flex-col justify-end">
-                    <h1 class="mb-8 text-left text-4xl text-white font-semibold">{{
-                        selectedPokemon.name.charAt(0).toUpperCase() +
-                        selectedPokemon.name.slice(1) }}</h1>
-                    <PokemonImages :pokemon="selectedPokemon" />
-                    <PokemonInfo :pokemon="selectedPokemon" />
-                </div>
-                <!-- Info right-->
-                <div class="w-full md:w-1/2 p-0 md:p-5 flex flex-col justify-end">
-                    <PokemonStats :pokemon="selectedPokemon" />
-                    <PokemonMoveset :moves="selectedPokemon.moves" />
-                    <PokemonEvolution :evolution="selectedPokemon.evolution" :pokemon="selectedPokemon" />
-                </div>
-            </div>
+            <PokemonDetailsSection :selectedPokemon="selectedPokemon" :detailsLoading="detailsLoading"
+                :showDetailsPage="showDetailsPage" :windowWidth="windowWidth" :isFavorite="isFavorite()"
+                @close-details="showDetailsPage = false" @toggle-favorite="toggleFavorite" />
         </main>
     </div>
 </template>
 
 <script setup lang="ts">
+import PokemonDetailsSection from './PokemonDetailsSection.vue';
 import PokemonList from './PokemonList.vue';
-import PokemonInfo from './PokemonInfo.vue';
-import PokemonImages from './PokemonImages.vue';
-import PokemonStats from './PokemonStats.vue';
-import PokemonMoveset from './PokemonMoveset.vue';
-import PokemonEvolution from './PokemonEvolution.vue';
 import PokedexMenuButtons from './PokedexMenuButtons.vue';
+import FavoritesPage from './FavoritesPage.vue';
 
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
+import { ref, onMounted, onUnmounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { usePokemonList } from '../composables/usePokemonList';
@@ -101,7 +71,29 @@ const route = useRoute();
 const router = useRouter();
 const search = ref('');
 
+const showFavoritesPage = ref(false);
+const FAVORITES_KEY = 'pokedex_favorites';
 const favorites = ref<number[]>([]); // store favorite Pokémon ids
+
+// Load favorites from localStorage on mount
+onMounted(() => {
+    const stored = localStorage.getItem(FAVORITES_KEY);
+    if (stored) {
+        try {
+            favorites.value = JSON.parse(stored);
+        } catch { }
+    }
+    window.addEventListener('resize', handleResize);
+    fetchPokemonList();
+    if (route.params.id) {
+        getPokemonDetails(Number(route.params.id));
+    }
+});
+
+// Save favorites to localStorage whenever they change
+watch(favorites, (newFavs) => {
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(newFavs));
+}, { deep: true });
 
 function toggleFavorite() {
     if (!selectedPokemon.value) return;
@@ -139,6 +131,27 @@ async function getPokemonDetails(id: number) {
     }
 }
 
+//watch for route changes to update selected Pokémon
+watch(() => route.params.id, (newId) => {
+    if (newId) {
+        getPokemonDetails(Number(newId));
+    } else {
+        selectedPokemon.value = null;
+    }
+});
+
+
+function goToFavoritesPage(val?: boolean) {
+    if (val === false) {
+        showFavoritesPage.value = false;
+        router.push({ path: '/' });
+    } else {
+        showFavoritesPage.value = true;
+        router.push({ name: 'Favorites' });
+    }
+}
+
+
 const showDetailsPage = ref(false);
 const windowWidth = ref(window.innerWidth);
 
@@ -153,14 +166,7 @@ onMounted(() => {
         getPokemonDetails(Number(route.params.id));
     }
 });
-//watch for route changes to update selected Pokémon
-watch(() => route.params.id, (newId) => {
-    if (newId) {
-        getPokemonDetails(Number(newId));
-    } else {
-        selectedPokemon.value = null;
-    }
-});
+
 onUnmounted(() => {
     window.removeEventListener('resize', handleResize);
 });
