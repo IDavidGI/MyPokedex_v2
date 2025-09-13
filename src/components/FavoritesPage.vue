@@ -1,5 +1,5 @@
 <template>
-    <div class="overflow-auto pb-8">
+    <div class="overflow-auto pb-0">
         <PokemonList :pokemonList="favoritePokemonList" />
     </div>
 </template>

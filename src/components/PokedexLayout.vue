@@ -32,17 +32,29 @@
         <!-- Mobile Favorites Page Overlay -->
         <div v-if="showFavoritesPage && windowWidth < 768"
             class="fixed inset-0 z-50 bg-gradient-to-r from-teal-400 to-cyan-400 flex flex-col">
-            <div class="fixed top-0 left-0 w-full flex flex-col items-start px-4 py-2 z-50 bg-opacity-90">
+            <div class="sticky top-0 left-0 w-full flex flex-col items-start px-4 py-2 z-50 bg-opacity-90"
+                style="background: linear-gradient(to right, #2dd4bf, #22d3ee);">
                 <button @click="goToFavoritesPage(false)" class="flex items-center">
                     <span class="font-bold text-2xl text-white">&lt; </span>
                     <span class="font-light text-lg ml-2 text-white">Terug</span>
                 </button>
                 <h1 class="text-3xl font-bold text-white mt-2">Favorieten</h1>
             </div>
-            <div class="flex-1 overflow-y-auto p-3 pt-24">
+            <div class="flex-1 overflow-y-auto p-3">
                 <FavoritesPage :favorites="favorites" :pokemonList="pokemonList" />
             </div>
         </div>
+
+        <!-- Favorites panel for desktop/tablet -->
+        <aside v-if="showFavoritesPage && windowWidth >= 768"
+            class="fixed top-0 right-0 h-full w-2/3 bg-gradient-to-b from-teal-400 to-cyan-400 shadow-xl z-40 flex flex-col">
+            <div class="px-6 pt-6 pb-2 flex items-center justify-between">
+                <h1 class="text-3xl font-bold text-white">Favorieten</h1>
+            </div>
+            <div class="flex-1 overflow-y-auto p-4 w-1/2">
+                <FavoritesPage :favorites="favorites" :pokemonList="pokemonList" @select="getPokemonDetails" />
+            </div>
+        </aside>
 
         <!-- Pokémon Details -->
         <main v-if="selectedPokemon && (showDetailsPage || windowWidth >= 768)"
@@ -51,6 +63,8 @@
                 :showDetailsPage="showDetailsPage" :windowWidth="windowWidth" :isFavorite="isFavorite()"
                 @close-details="showDetailsPage = false" @toggle-favorite="toggleFavorite" />
         </main>
+
+
     </div>
 </template>
 
@@ -121,6 +135,8 @@ async function getPokemonDetails(id: number) {
         selectedPokemon.value = details.value;
         if (windowWidth.value < 768) {
             showDetailsPage.value = true;
+        } else {
+            showFavoritesPage.value = false;
         }
         //update the route for selected pokemon
         if (route.params.id !== String(id)) {
