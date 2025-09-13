@@ -158,6 +158,7 @@ const filteredPokemonList = computed(() => {
     }
     return list;
 });
+
 const selectedPokemon = ref<any | null>(null);
 
 async function getPokemonDetails(id: number) {
