@@ -7,9 +7,21 @@
                 <button class="w-8 h-8" src="/filter.png" alt="Filter">
                     <img src="/filter.png" alt="Filter">
                 </button>
-                <button class="w-8 h-8" src="/sorting.png" alt="Sorting">
-                    <img src="/sorting.png" alt="Sorting">
-                </button>
+                <div class="relative">
+                    <button class="w-8 h-8" @click="showSortMenu = !showSortMenu" src="/sorting.png" alt="Sorting">
+                        <img src="/sorting.png" alt="Sorting">
+                    </button>
+                    <div v-if="showSortMenu" class="absolute right-0 mt-2 w-48 bg-white rounded shadow-lg z-50">
+                        <button class="block w-full text-left px-4 py-2 hover:bg-gray-100"
+                            @click="setSort('alphaAsc')">Aflabetisch A-Z</button>
+                        <button class="block w-full text-left px-4 py-2 hover:bg-gray-100"
+                            @click="setSort('alphaDesc')">Aflabetisch Z-A</button>
+                        <button class="block w-full text-left px-4 py-2 hover:bg-gray-100"
+                            @click="setSort('numAsc')">Numeriek oplopend</button>
+                        <button class="block w-full text-left px-4 py-2 hover:bg-gray-100"
+                            @click="setSort('numDesc')">Numeriek aflopend</button>
+                    </div>
+                </div>
             </div>
             <h1 class="text-4xl md:text-3xl font-bold mb-4">Pokédex</h1>
             <input v-model="search" type="text" placeholder="&#x1F50D; Pokemon zoeken"
@@ -69,12 +81,19 @@
 </template>
 
 <script setup lang="ts">
+const showSortMenu = ref(false);
+const sortType = ref<'alphaAsc' | 'alphaDesc' | 'numAsc' | 'numDesc'>('numAsc');
+
+function setSort(type: 'alphaAsc' | 'alphaDesc' | 'numAsc' | 'numDesc') {
+    sortType.value = type;
+    showSortMenu.value = false;
+}
 import PokemonDetailsSection from './PokemonDetailsSection.vue';
 import PokemonList from './PokemonList.vue';
 import PokedexMenuButtons from './PokedexMenuButtons.vue';
 import FavoritesPage from './FavoritesPage.vue';
 
-import { ref, onMounted, onUnmounted, watch } from 'vue';
+import { ref, onMounted, onUnmounted, watch, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { usePokemonList } from '../composables/usePokemonList';
@@ -126,7 +145,19 @@ function isFavorite() {
 
 const { pokemonList, loading, fetchPokemonList } = usePokemonList();
 const { details, fetchPokemonDetails, loading: detailsLoading } = usePokemonDetails();
-const filteredPokemonList = usePokemonListFilter(pokemonList, search);
+const filteredPokemonList = computed(() => {
+    let list = usePokemonListFilter(pokemonList, search).value;
+    if (sortType.value === 'alphaAsc') {
+        list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+    } else if (sortType.value === 'alphaDesc') {
+        list = [...list].sort((a, b) => b.name.localeCompare(a.name));
+    } else if (sortType.value === 'numAsc') {
+        list = [...list].sort((a, b) => a.id - b.id);
+    } else if (sortType.value === 'numDesc') {
+        list = [...list].sort((a, b) => b.id - a.id);
+    }
+    return list;
+});
 const selectedPokemon = ref<any | null>(null);
 
 async function getPokemonDetails(id: number) {
