@@ -53,7 +53,7 @@ A modern, responsive Pokédex web app built with Vue 3 and Tailwind CSS. Browse,
 
 ## Contributing
 
-Pull requests are welcome!
+No contributing for this project
 
 ## Credits
 
@@ -70,8 +70,6 @@ Below are screenshots of the Pokédex app in action:
 | Home (iPad)                           | Favorites (iPad)                           |
 | ------------------------------------- | ------------------------------------------ |
 | ![](public/screenshots/Ipad-main.png) | ![](public/screenshots/Ipad-favorites.png) |
-
-> Screenshots are located in `public/screenshots/`. Update or add more images as needed.
 
 ---
 
